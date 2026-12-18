@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{PAGE_TITLE}}</title>
+  <style>
+    /* =========================================================
+       ATTACK SURFACE REPORT  ·  palette: amethyst/magenta
+       Palette: amethyst #9966CC · indigo #562997 · magenta #BA258A
+       Neutral ASM report shell; swap {{ORG_NAME}} for your own brand.
+    ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --arc-amethyst: #9966CC;
+      --arc-indigo:   #562997;
+      --arc-magenta:  #BA258A;
+      --arc-plum:     #910683;
+      --arc-ink:      #1a1a22;
+      --arc-night:    #0e0b14;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #1a1a2e;
+      background: #f4f3f7;
+    }
+    a { color: #6d28d9; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    p { margin-bottom: 12px; }
+
+    .page-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #fff;
+      box-shadow: 0 2px 24px rgba(40,20,70,0.12);
+    }
+
+    /* =========================================================
+       MASTHEAD  (identical brand treatment to finding report)
+    ========================================================= */
+    .arc-masthead {
+      position: relative;
+      overflow: hidden;
+      padding: 40px 48px 34px;
+      background:
+        radial-gradient(900px 360px at 78% -40px, rgba(186,37,138,0.22), transparent 60%),
+        radial-gradient(700px 320px at 12% 120%, rgba(86,41,151,0.30), transparent 60%),
+        linear-gradient(135deg, #0e0b14 0%, #1a1130 55%, #241640 100%);
+    }
+    .arc-masthead::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(153,102,204,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(153,102,204,0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+    }
+    .arc-mascot-wm {
+      position: absolute;
+      right: 30px; top: 50%;
+      transform: translateY(-50%);
+      height: 150px;
+      opacity: 0.16;
+      pointer-events: none;
+      filter: grayscale(0.1);
+    }
+    .arc-brand-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .arc-wordmark-text {
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      font-size: 30px;
+      text-transform: uppercase;
+    }
+    .arc-eyebrow {
+      position: relative;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10px;
+      letter-spacing: 0.40em;
+      color: #b79de0;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .arc-doc-title {
+      position: relative;
+      font-size: 25px;
+      font-weight: 700;
+      color: #f3eefb;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      max-width: 640px;
+    }
+    .arc-doc-sub {
+      position: relative;
+      font-size: 13.5px;
+      color: #9d8ec2;
+      max-width: 680px;
+    }
+    .arc-accent-rule {
+      position: relative;
+      height: 3px;
+      width: 100%;
+      margin-top: 22px;
+      background: linear-gradient(90deg, var(--arc-indigo) 0%, var(--arc-amethyst) 45%, var(--arc-magenta) 100%);
+      border-radius: 2px;
+    }
+
+    /* classification stripe */
+    .arc-stripe {
+      background: repeating-linear-gradient(45deg, #3a1147, #3a1147 9px, #2a0d34 9px, #2a0d34 18px);
+      color: #e7c8f5;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.42em; text-transform: uppercase;
+      text-align: center; padding: 7px;
+    }
+
+    /* =========================================================
+       SCOPE META COVER
+    ========================================================= */
+    .arc-cover {
+      background: #150f22;
+      padding: 24px 48px 28px;
+      border-bottom: 3px solid #2a1a44;
+    }
+    .arc-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1px;
+      background: #2a1a44;
+      border: 1px solid #2a1a44;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .arc-meta-cell { background: #150f22; padding: 11px 15px; }
+    .arc-meta-lbl {
+      font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: #6b5a8a; margin-bottom: 4px; font-family: 'Courier New', monospace;
+    }
+    .arc-meta-val { font-size: 12.5px; color: #d9ccef; font-weight: 500; }
+
+    /* =========================================================
+       CONTENT
+    ========================================================= */
+    .content { padding: 38px 48px 56px; }
+
+    .asm-section { margin-bottom: 38px; }
+    .asm-section:last-child { margin-bottom: 0; }
+    .asm-section > h2 {
+      font-size: 17px; font-weight: 700; color: #2a1a44;
+      letter-spacing: 0.01em; margin-bottom: 14px;
+      padding-bottom: 8px; border-bottom: 2px solid #ece6f5;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .asm-section > h2 .sec-num {
+      font-family: 'Courier New', monospace; font-size: 12px;
+      color: #fff; background: var(--arc-indigo);
+      padding: 2px 9px; border-radius: 4px; letter-spacing: 0.05em;
+    }
+    .asm-section p { font-size: 14.5px; color: #2a2440; }
+
+    /* =========================================================
+       STAT BAND
+    ========================================================= */
+    .asm-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 14px;
+    }
+    .asm-stat {
+      background: #fff; border: 1px solid #ece6f5; border-radius: 8px;
+      padding: 18px 20px; box-shadow: 0 2px 8px rgba(40,20,70,0.06);
+      border-top: 3px solid var(--arc-amethyst);
+    }
+    .asm-stat.accent-magenta { border-top-color: var(--arc-magenta); }
+    .asm-stat.accent-indigo  { border-top-color: var(--arc-indigo); }
+    .asm-stat-num { font-size: 30px; font-weight: 700; color: #2a1a44; line-height: 1; }
+    .asm-stat-lbl {
+      font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: #6b5a8a; margin-top: 8px; font-family: 'Courier New', monospace;
+    }
+
+    /* =========================================================
+       ASSET INVENTORY TABLE
+    ========================================================= */
+    .asm-filter {
+      width: 100%; padding: 9px 14px; margin-bottom: 12px;
+      border: 1px solid #d6c7ee; border-radius: 6px; font-size: 13px;
+      font-family: "SFMono-Regular", Consolas, monospace; color: #2a1a44;
+      background: #faf7fe;
+    }
+    .asm-filter:focus { outline: none; border-color: var(--arc-amethyst); background: #fff; }
+    .asm-table-wrap { overflow-x: auto; border: 1px solid #ece6f5; border-radius: 8px; }
+    table.asm-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .asm-table thead th {
+      background: #150f22; color: #d9ccef; text-align: left; padding: 9px 12px;
+      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+      font-family: 'Courier New', monospace; white-space: nowrap; position: sticky; top: 0;
+    }
+    .asm-table td { padding: 8px 12px; border-bottom: 1px solid #f0eaf8; vertical-align: top; }
+    .asm-table tbody tr:nth-child(even) { background: #faf7fe; }
+    .asm-table tbody tr:hover { background: #f1e9fb; }
+    .asm-table td.host { font-family: "SFMono-Regular", Consolas, monospace; color: #5b21b6; white-space: nowrap; }
+    .asm-table td.ip   { font-family: "SFMono-Regular", Consolas, monospace; color: #4a3a6a; white-space: nowrap; }
+    .asm-table td.title { color: #2a2440; max-width: 240px; }
+
+    .pill {
+      display: inline-block; font-size: 10.5px; font-weight: 700;
+      padding: 1px 8px; border-radius: 10px; font-family: 'Courier New', monospace;
+    }
+    .pill-2xx { background: #dcfce7; color: #166534; }
+    .pill-3xx { background: #dbeafe; color: #1e40af; }
+    .pill-4xx { background: #fef3c7; color: #92400e; }
+    .pill-5xx { background: #fee2e2; color: #991b1b; }
+    .pill-other { background: #f1f5f9; color: #475569; }
+
+    .tag {
+      display: inline-block; background: #f1e9fb; color: #6b21a8;
+      border-radius: 3px; padding: 1px 6px; font-size: 10.5px; margin: 1px 2px 1px 0;
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+
+    /* =========================================================
+       EXPOSURE OBSERVATION CARDS  (the ASM analogue of findings)
+       NOT CVSS findings — surface-level exposure notes + guidance.
+    ========================================================= */
+    .asm-obs {
+      border: 1px solid #ece6f5; border-radius: 8px; background: #fff;
+      box-shadow: 0 2px 8px rgba(40,20,70,0.06); margin-bottom: 16px; overflow: hidden;
+    }
+    .asm-obs.high   { border-left: 5px solid #d96a1f; }
+    .asm-obs.medium { border-left: 5px solid #c79214; }
+    .asm-obs.low    { border-left: 5px solid #2f74c0; }
+    .asm-obs.info   { border-left: 5px solid #6b5a8a; }
+    .asm-obs-head {
+      background: #faf7fe; border-bottom: 1px solid #ece6f5;
+      padding: 14px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .asm-obs-head h3 { font-size: 15px; font-weight: 700; color: #2a1a44; flex: 1 1 auto; }
+    .asm-obs-body { padding: 16px 20px; }
+    .asm-obs-body p { margin-bottom: 10px; }
+    .asm-obs-body .obs-rec {
+      background: #f6f2fe; border-left: 4px solid #6d28d9; border-radius: 0 6px 6px 0;
+      padding: 10px 14px; font-size: 13.5px; color: #3a2a5a; margin-top: 10px;
+    }
+    .asm-obs-assets { list-style: none; margin: 6px 0 0; padding: 0; }
+    .asm-obs-assets li {
+      display: inline-block; font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 11.5px; background: #f1e9fb; color: #5b21b6;
+      padding: 2px 8px; border-radius: 4px; margin: 2px 4px 2px 0;
+    }
+
+    /* EXPOSURE BADGE (reuses finding badge palette, ASM labels) */
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 12px; border-radius: 4px; color: #fff;
+    }
+    .badge-high   { background: #d96a1f; }
+    .badge-medium { background: #c79214; color: #1a1a1a; }
+    .badge-low    { background: #2f74c0; }
+    .badge-info   { background: #6b5a8a; }
+
+    /* section collapse stub */
+    .section-eye-btn {
+      background: none; border: none; cursor: pointer; font-size: 12px;
+      line-height: 1; padding: 0; opacity: 0.30; transition: opacity 0.15s;
+      flex-shrink: 0; margin-left: auto;
+    }
+    .section-eye-btn:hover { opacity: 0.85; }
+
+    /* =========================================================
+       FOOTER  (identical to finding report)
+    ========================================================= */
+    .page-footer {
+      background: #0e0b14; color: #8a7fa6; padding: 18px 48px;
+      font-size: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .page-footer .foot-mark { display: flex; align-items: center; gap: 9px; }
+    .page-footer .foot-a { height: 22px; opacity: 0.9; }
+    .page-footer .foot-name { color: #b79de0; font-weight: 700; letter-spacing: 0.18em; font-size: 11px; }
+
+    /* =========================================================
+       VENDOR / THIRD-PARTY FOOTPRINT
+    ========================================================= */
+    .asm-vendor-note {
+      font-size: 13.5px; color: #4a3a6a; margin-bottom: 12px;
+    }
+    table.asm-vendor { width: 100%; border-collapse: collapse; font-size: 12.5px;
+      border: 1px solid #ece6f5; border-radius: 8px; overflow: hidden; }
+    .asm-vendor thead th {
+      background: #150f22; color: #d9ccef; text-align: left; padding: 9px 12px;
+      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-family: 'Courier New', monospace;
+    }
+    .asm-vendor td { padding: 8px 12px; border-bottom: 1px solid #f0eaf8; vertical-align: top; }
+    .asm-vendor tbody tr:nth-child(even) { background: #faf7fe; }
+    .asm-vendor td.vendor { font-weight: 600; color: #5b21b6; white-space: nowrap; }
+    .asm-vendor td.vhosts { font-family: "SFMono-Regular", Consolas, monospace; font-size: 11.5px; color: #4a3a6a; }
+
+    /* =========================================================
+       PRIORITIZED RECOMMENDATIONS
+    ========================================================= */
+    .asm-rec-list { list-style: none; padding: 0; margin: 0; counter-reset: rec; }
+    .asm-rec-list li {
+      display: flex; align-items: flex-start; gap: 12px; padding: 12px 0;
+      border-bottom: 1px solid #f0eaf8; font-size: 14px; color: #2a2440;
+    }
+    .asm-rec-list li:last-child { border-bottom: none; }
+    .prio {
+      flex-shrink: 0; display: inline-block; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 4px;
+      font-family: 'Courier New', monospace; min-width: 34px; text-align: center;
+    }
+    .prio-p1 { background: #b3203b; color: #fff; }
+    .prio-p2 { background: #d96a1f; color: #fff; }
+    .prio-p3 { background: #c79214; color: #1a1a1a; }
+    .prio-p4 { background: #6b5a8a; color: #fff; }
+    .asm-rec-list .rec-body strong { color: #2a1a44; }
+
+    .asm-method {
+      font-size: 12px; color: #6b5a8a; background: #faf7fe;
+      border: 1px dashed #d6c7ee; border-radius: 6px; padding: 12px 16px;
+      font-family: "SFMono-Regular", Consolas, monospace; line-height: 1.7;
+    }
+
+    /* =========================================================
+       PRINT / PDF
+    ========================================================= */
+    @media print {
+      .section-eye-btn, .asm-filter { display: none !important; }
+      @page { margin: 1.4cm 1.4cm; }
+      .page-wrap { box-shadow: none; max-width: none; }
+      .asm-section, .asm-obs, .asm-stat { break-inside: avoid; page-break-inside: avoid; }
+      .asm-section > h2 { break-after: avoid; page-break-after: avoid; }
+      .asm-table-wrap { overflow: visible !important; }
+      .asm-table thead th { position: static; }
+      .arc-masthead, .arc-stripe, .arc-cover, .asm-stat, .asm-table thead th,
+      .pill, .tag, .badge, .asm-obs-head, .obs-rec {
+        -webkit-print-color-adjust: exact; print-color-adjust: exact; color-adjust: exact;
+      }
+      body { font-size: 10.5pt; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- MASTHEAD -->
+  <section class="arc-masthead">
+    <div class="arc-brand-row">
+      <span class="arc-wordmark-text">{{ORG_NAME}}</span>
+    </div>
+    <div class="arc-eyebrow">Attack Surface Report &middot; {{REPORT_YEAR}}</div>
+    <div class="arc-doc-title">{{REPORT_TITLE}}</div>
+    <div class="arc-doc-sub">{{COVER_SUBTITLE}}</div>
+    <div class="arc-accent-rule"></div>
+  </section>
+
+  <div class="arc-stripe">&#9670;&nbsp; Confidential &nbsp;&mdash;&nbsp; External Attack Surface &nbsp;&mdash;&nbsp; Restricted Distribution &nbsp;&#9670;</div>
+
+  <!-- SCOPE META COVER -->
+  <section class="arc-cover">
+    <div class="arc-meta-grid">
+      {{META_GRID_CELLS}}
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- 1. EXECUTIVE SUMMARY -->
+    <section class="asm-section">
+      <h2><span class="sec-num">01</span> Executive Summary</h2>
+      {{EXEC_SUMMARY}}
+    </section>
+
+    <!-- 2. SURFACE AT A GLANCE -->
+    <section class="asm-section">
+      <h2><span class="sec-num">02</span> Surface at a Glance</h2>
+      <div class="asm-stats">
+        {{STAT_CARDS}}
+      </div>
+    </section>
+
+    <!-- 3. EXPOSURE OBSERVATIONS -->
+    <section class="asm-section">
+      <h2><span class="sec-num">03</span> Exposure Observations</h2>
+      {{OBSERVATIONS}}
+    </section>
+
+    <!-- 4. ASSET INVENTORY -->
+    <section class="asm-section">
+      <h2><span class="sec-num">04</span> Live Asset Inventory</h2>
+      <input class="asm-filter" id="asm-filter" type="text" placeholder="Filter assets — host, IP, title, technology, status…" />
+      <div class="asm-table-wrap">
+        <table class="asm-table" id="asm-table">
+          <thead>
+            <tr>
+              <th>Host</th><th>Status</th><th>IP</th><th>Title</th><th>Technology</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{ASSET_ROWS}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. THIRD-PARTY / VENDOR FOOTPRINT -->
+    <section class="asm-section">
+      <h2><span class="sec-num">05</span> Third-Party &amp; Vendor Footprint</h2>
+      <p class="asm-vendor-note">{{VENDOR_NOTE}}</p>
+      <table class="asm-vendor">
+        <thead>
+          <tr><th>Vendor / Platform</th><th>Service</th><th>Fronted hosts</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          {{VENDOR_ROWS}}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 6. PRIORITIZED RECOMMENDATIONS -->
+    <section class="asm-section">
+      <h2><span class="sec-num">06</span> Prioritized Recommendations</h2>
+      <ul class="asm-rec-list">
+        {{RECOMMENDATIONS}}
+      </ul>
+    </section>
+
+    <!-- 7. METHODOLOGY & SCOPE -->
+    <section class="asm-section">
+      <h2><span class="sec-num">07</span> Methodology &amp; Coverage</h2>
+      <div class="asm-method">{{METHODOLOGY}}</div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="page-footer">
+    <span>{{FOOTER_TITLE}}</span>
+    <span class="foot-mark">
+      <span class="foot-name">{{ORG_NAME}}</span>
+      <span>&nbsp;&middot;&nbsp; {{FOOTER_CREDIT}}</span>
+    </span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  /* Live asset-table filter */
+  var filter = document.getElementById('asm-filter');
+  var table = document.getElementById('asm-table');
+  if (filter && table) {
+    filter.addEventListener('input', function () {
+      var q = filter.value.toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(function (tr) {
+        tr.style.display = tr.textContent.toLowerCase().indexOf(q) > -1 ? '' : 'none';
+      });
+    });
+  }
+  /* Section collapse */
+  document.querySelectorAll('.asm-section > h2').forEach(function (h) {
+    var btn = document.createElement('button');
+    btn.className = 'section-eye-btn';
+    btn.setAttribute('aria-label', 'Hide section');
+    btn.innerHTML = '&#128065;';
+    h.appendChild(btn);
+    btn.addEventListener('click', function () {
+      var sec = h.parentNode;
+      sec.querySelectorAll(':scope > *:not(h2)').forEach(function (el) {
+        el.style.display = el.style.display === 'none' ? '' : 'none';
+      });
+    });
+  });
+}());
+</script>
+
+</body>
+</html>

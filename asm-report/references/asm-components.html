@@ -1,0 +1,187 @@
+<!--
+  ARCANUM ASM REPORT — Component Reference
+  ========================================
+  Copy these structures verbatim into the placeholders of
+  assets/asm-template.html. Use ONLY these classes — they are styled
+  in the template. This is an ATTACK SURFACE report, not a finding report:
+  observations are surface-level exposure notes with guidance, NOT CVSS findings.
+
+  Placeholders in the template:
+    {{META_GRID_CELLS}}  — 4 arc-meta-cell (scope cover)
+    {{EXEC_SUMMARY}}     — 1-3 <p> exec narrative
+    {{STAT_CARDS}}       — asm-stat cards
+    {{OBSERVATIONS}}     — asm-obs cards (exposure observations)
+    {{ASSET_ROWS}}       — <tr> rows for the live asset table (one per unique hostname)
+    {{VENDOR_NOTE}}      — 1 framing sentence for the vendor footprint
+    {{VENDOR_ROWS}}      — <tr> rows for the vendor table
+    {{RECOMMENDATIONS}}  — <li> items with a prio-p1..p4 pill
+    {{METHODOLOGY}}      — plain text / <br> lines describing techniques + coverage,
+                           then the Run Coverage block (section 08) appended at its very end
+  Simple text placeholders (PAGE_TITLE, REPORT_YEAR, REPORT_TITLE, COVER_SUBTITLE,
+  FOOTER_TITLE, FOOTER_CREDIT) are filled directly; see SKILL.md.
+-->
+
+
+<!-- ============ {{META_GRID_CELLS}} — exactly 4 cells ============ -->
+<div class="arc-meta-cell"><div class="arc-meta-lbl">Organization</div><div class="arc-meta-val">Example Corp</div></div>
+<div class="arc-meta-cell"><div class="arc-meta-lbl">Scope</div><div class="arc-meta-val">example.com (external)</div></div>
+<div class="arc-meta-cell"><div class="arc-meta-lbl">Assessment Date</div><div class="arc-meta-val">2026-06-30</div></div>
+<div class="arc-meta-cell"><div class="arc-meta-lbl">Method</div><div class="arc-meta-val">Passive ASM &mdash; non-intrusive</div></div>
+
+
+<!-- ============ {{STAT_CARDS}} — one per metric; vary accent class ============ -->
+<div class="asm-stat"><div class="asm-stat-num">3</div><div class="asm-stat-lbl">Apex Domains</div></div>
+<div class="asm-stat"><div class="asm-stat-num">142</div><div class="asm-stat-lbl">Subdomains</div></div>
+<div class="asm-stat accent-magenta"><div class="asm-stat-num">58</div><div class="asm-stat-lbl">Live Hosts</div></div>
+<div class="asm-stat accent-indigo"><div class="asm-stat-num">31</div><div class="asm-stat-lbl">Unique IPs</div></div>
+<div class="asm-stat"><div class="asm-stat-num">19</div><div class="asm-stat-lbl">Technologies</div></div>
+<div class="asm-stat accent-magenta"><div class="asm-stat-num">7</div><div class="asm-stat-lbl">Observations</div></div>
+
+
+<!-- ============ {{OBSERVATIONS}} — exposure observation card ============
+     Exposure class on <article>: high | medium | low | info
+     Badge label is the EXPOSURE level (not CVSS): badge-high | badge-medium | badge-low | badge-info
+     Each card: what was observed on the external surface, why it matters, which
+     assets, and a short hardening recommendation. No exploitation, no CVSS.
+-->
+<article class="asm-obs medium">
+  <div class="asm-obs-head">
+    <span class="badge badge-medium">Medium Exposure</span>
+    <h3>Non-production hosts reachable from the internet</h3>
+  </div>
+  <div class="asm-obs-body">
+    <p>Several development and staging hostnames resolve and serve content on the public
+       internet. Pre-production environments frequently run with relaxed auth, verbose
+       errors, and out-of-date components, widening the attack surface.</p>
+    <ul class="asm-obs-assets">
+      <li>dev.example.com</li>
+      <li>staging-api.example.com</li>
+      <li>uat.example.com</li>
+    </ul>
+    <div class="obs-rec"><strong>Recommendation:</strong> Place non-production environments
+      behind VPN/SSO or IP allow-listing, or remove their public DNS records.</div>
+  </div>
+</article>
+
+<article class="asm-obs low">
+  <div class="asm-obs-head">
+    <span class="badge badge-low">Low Exposure</span>
+    <h3>Authentication portals exposed</h3>
+  </div>
+  <div class="asm-obs-body">
+    <p>Login / admin interfaces are publicly reachable. Expected for some apps, but each
+       is a credential-stuffing and brute-force target and should be inventoried.</p>
+    <ul class="asm-obs-assets">
+      <li>admin.example.com</li>
+      <li>vpn.example.com</li>
+    </ul>
+    <div class="obs-rec"><strong>Recommendation:</strong> Enforce MFA and rate-limiting;
+      consider an identity-aware proxy in front of admin surfaces.</div>
+  </div>
+</article>
+
+<article class="asm-obs info">
+  <div class="asm-obs-head">
+    <span class="badge badge-info">Informational</span>
+    <h3>Technology &amp; version disclosure</h3>
+  </div>
+  <div class="asm-obs-body">
+    <p>Server and framework banners disclose specific products/versions across the estate,
+       aiding an attacker's target-selection.</p>
+    <ul class="asm-obs-assets">
+      <li>nginx/1.18.0</li>
+      <li>WordPress 6.2</li>
+    </ul>
+    <div class="obs-rec"><strong>Recommendation:</strong> Suppress version banners where
+      feasible and track disclosed components against your patch baseline.</div>
+  </div>
+</article>
+
+
+<!-- ============ {{ASSET_ROWS}} — one <tr> per live host ============
+     Status pill class by code family: pill-2xx | pill-3xx | pill-4xx | pill-5xx | pill-other
+     Tech: wrap each technology in <span class="tag">...</span>
+     Category: put the surface category FIRST in the Technology cell as
+     <span class="tag">prod|non-prod|auth|api|internal|parked</span> (the table filter
+     searches it; the template has no separate category column).
+-->
+<tr>
+  <td class="host">www.example.com</td>
+  <td><span class="pill pill-2xx">200</span></td>
+  <td class="ip">192.0.2.10</td>
+  <td class="title">Example Corp &mdash; Home</td>
+  <td><span class="tag">prod</span><span class="tag">nginx</span><span class="tag">React</span><span class="tag">Cloudflare</span></td>
+</tr>
+<tr>
+  <td class="host">admin.example.com</td>
+  <td><span class="pill pill-3xx">302</span></td>
+  <td class="ip">192.0.2.20</td>
+  <td class="title">Redirecting&hellip;</td>
+  <td><span class="tag">auth</span><span class="tag">Apache</span></td>
+</tr>
+<tr>
+  <td class="host">api.example.com</td>
+  <td><span class="pill pill-4xx">403</span></td>
+  <td class="ip">198.51.100.10</td>
+  <td class="title">&mdash;</td>
+  <td><span class="tag">api</span><span class="tag">Kong</span></td>
+</tr>
+
+
+<!-- ============ {{VENDOR_NOTE}} — 1 sentence framing the vendor footprint ============ -->
+External-facing assets depend on the third-party platforms below. Each is part of the
+organization's trust and subprocessor surface; a dangling delegation to any of them is a
+subdomain-takeover risk.
+
+<!-- ============ {{VENDOR_ROWS}} — one <tr> per distinct third-party platform ============
+     Derive from CNAME targets + tech fingerprints. Service = what the vendor provides.
+     Note = the ASM-relevant risk (takeover candidate, subprocessor, auth surface, etc.). -->
+<tr><td class="vendor">Cloudflare</td><td>CDN / WAF</td><td class="vhosts">www, api, admin (12 hosts)</td><td>Edge for most of the estate; healthy.</td></tr>
+<tr><td class="vendor">AWS CloudFront / S3</td><td>CDN / object storage</td><td class="vhosts">app, files, assets</td><td>3 hosts return 404 over CloudFront &mdash; verify the distributions are still claimed (takeover candidates).</td></tr>
+<tr><td class="vendor">Zendesk</td><td>Support desk (SaaS)</td><td class="vhosts">support.example.com</td><td>Vendor-hosted auth portal; subprocessor. Out of scope for active testing.</td></tr>
+<tr><td class="vendor">HubSpot</td><td>Marketing CMS (SaaS)</td><td class="vhosts">ct, fs, signup</td><td>Hosts the dated jQuery noted above; subprocessor.</td></tr>
+
+
+<!-- ============ {{RECOMMENDATIONS}} — one <li> per action, ranked, priority pill ============
+     Priority: prio-p1 (urgent) | prio-p2 (high) | prio-p3 (medium) | prio-p4 (low/hygiene).
+     Each recommendation should tie back to one or more Exposure Observations. Ranked highest first. -->
+<li><span class="prio prio-p1">P1</span><span class="rec-body"><strong>Verify the dangling CNAMEs.</strong> Confirm the CloudFront/SendGrid/HubSpot targets behind the 404 subdomains are still owned and serving; remove or re-point any unclaimed delegation to close the subdomain-takeover risk.</span></li>
+<li><span class="prio prio-p2">P2</span><span class="rec-body"><strong>Restrict non-production hosts.</strong> Place dev/staging/UAT behind VPN/SSO or IP allow-listing, or remove their public DNS records.</span></li>
+<li><span class="prio prio-p3">P3</span><span class="rec-body"><strong>Update dated client-side libraries.</strong> Upgrade the jQuery bundles on the HubSpot-hosted marketing subdomains and track front-end libraries against a patch baseline.</span></li>
+<li><span class="prio prio-p4">P4</span><span class="rec-body"><strong>Reduce technology disclosure.</strong> Suppress server/version banners where the platform allows; maintain a subprocessor and asset inventory with continuous CNAME monitoring.</span></li>
+
+<!-- "Where to look first" (tester-facing shortlist) - append after the P1-P4 items in the
+     same list, no prio pill; keep the rec-body wrapper so the flex layout holds. -->
+<li><span class="rec-body"><strong>Where to look first: the 404-over-CloudFront hosts.</strong> app, files and assets are takeover candidates; verify ownership of each distribution before anything else.</span></li>
+<li><span class="rec-body"><strong>Where to look first: staging-api.example.com.</strong> Non-prod API on the public internet with a dated framework banner; most likely to run with relaxed auth.</span></li>
+
+
+<!-- ============ RUN COVERAGE (section 08) — appended to the END of the {{METHODOLOGY}} value ============
+     The template has no placeholder of its own for this section, and the template is not edited.
+     scripts/run_coverage.py writes this block to <outdir>/run-coverage.html from
+     recon/<project>/run-ledger.jsonl (and AUDIT.md / audit.json when present): paste that file
+     verbatim, never hand-write the rows. It starts by closing the section-07 method box and
+     section, opens section 08 with the existing asm-section / asm-vendor-note / asm-vendor /
+     pill / asm-method classes, and leaves the last asm-method box open: the template's own
+     closing tags after {{METHODOLOGY}} close it. Keep both RUN-COVERAGE comment markers.
+     Status pill: failed = pill-5xx | not performed = pill-4xx | audit "no evidence" = pill-other.
+     One row per tool / technique whose final ledger status is failed or not-performed.
+     When the ledger file is missing the block has no table and says so in its first paragraph. -->
+<!-- RUN-COVERAGE:BEGIN --></div>
+    </section>
+
+    <!-- 8. RUN COVERAGE -->
+    <section class="asm-section">
+      <h2><span class="sec-num">08</span> Run Coverage</h2>
+      <p class="asm-vendor-note">2 of 61 logged steps, tools and techniques across the engagement failed or were not performed (1 failed, 1 not performed). The results in this report do not cover what these would have found.</p>
+      <table class="asm-vendor">
+        <thead>
+          <tr><th>Skill</th><th>Target</th><th>Step / technique</th><th>Tool</th><th>Status</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="vendor">subdomain-brute</td><td class="vhosts">example.com</td><td>5 resolve wordlist</td><td class="vhosts">puredns</td><td><span class="pill pill-5xx">FAILED</span></td><td>resolver list download returned HTTP 503</td></tr>
+          <tr><td class="vendor">subdomain-passive</td><td class="vhosts">example.com</td><td>6 chaos</td><td class="vhosts">chaos</td><td><span class="pill pill-4xx">NOT PERFORMED</span></td><td>PDCP_API_KEY not set</td></tr>
+        </tbody>
+      </table>
+      <p class="asm-vendor-note">No independent audit file (AUDIT.md) exists for this project: steps that were skipped without any ledger entry cannot be detected from the ledger alone.</p>
+      <div class="asm-method">Source: recon/example/run-ledger.jsonl, 63 entries (61 after keeping the last entry per skill + target + step + tool; 2 earlier attempts superseded).<br>Status counts: done 59, failed 1, not-performed 1.<!-- RUN-COVERAGE:END -->
