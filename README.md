@@ -80,3 +80,14 @@ duplicate, conflicting skills.
 Then work through [PREREQUISITES.md](PREREQUISITES.md) (at minimum Python 3.8+, Node.js 18+, and ProjectDiscovery
 httpx, dnsx and subfinder). If another `httpx` (the Python package) shadows ProjectDiscovery's, set `HTTPX_BIN` to
 the ProjectDiscovery binary; every skill honours it.
+
+## Authorized use only
+
+External recon touches third-party infrastructure. Use these skills **only**
+against targets you own or are explicitly authorized in writing to assess
+(a signed engagement or an in-scope bug-bounty program). Stay within scope and
+applicable law.
+
+## License
+
+[MIT](LICENSE)
