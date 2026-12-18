@@ -72,8 +72,6 @@ Keep the folder names exactly as shipped (lowercase) and keep hidden dot-folders
 `recon-tenant-domains/scripts/.cache/`). Install all 12 together: subdomain-orchestrator calls the subdomain-*
 skills, and the apex skills hand files to each other.
 
-`_shared/` holds the master copy of `ledger.py` (already copied into every skill's `scripts/`) and the generator for `AUDIT-PROMPT.md`; it is for maintaining the package, not for installing.
-
 Then work through [PREREQUISITES.md](PREREQUISITES.md) (at minimum Python 3.8+, Node.js 18+, and ProjectDiscovery
 httpx, dnsx and subfinder). If another `httpx` (the Python package) shadows ProjectDiscovery's, set `HTTPX_BIN` to
 the ProjectDiscovery binary; every skill honours it.

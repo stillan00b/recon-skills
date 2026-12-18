@@ -1,7 +1,7 @@
 # Prerequisites: Recon Skills Package
 
 This file lists everything the 12 skills in this package need. It was checked against the
-`SKILL.md` files and scripts in the 12 skill folders (`_archive/` is not part of the package).
+`SKILL.md` files and scripts in the 12 skill folders.
 See [README.md](README.md) for what each skill does and where it writes its output.
 
 **Skills (funnel order):** recon-acquisition-search, apex-discovery, reverse-whois-recon, cert-recon,
@@ -175,15 +175,14 @@ Input lists written from Windows PowerShell 5.1 must not have a BOM (`-Encoding 
 
 ## Install
 
-Copy the **12 skill folders** and `AUDIT-PROMPT.md` (not `_archive/` or `_shared/`) into one of:
+Copy the **12 skill folders** and `AUDIT-PROMPT.md` into one of:
 
 - Linux/macOS: `~/.claude/skills/`
 - Windows: `%USERPROFILE%\.claude\skills\`
 - or a single project's `.claude/skills/`
 
 Each folder name must stay exactly as shipped (lowercase, e.g. `subdomain-brute`). Keep hidden dot-folders such as
-`recon-tenant-domains/scripts/.cache/`. **Do not ship `_archive/`**: it holds the author's pre-cleanup originals,
-which use old names and would load as duplicate, conflicting skills.
+`recon-tenant-domains/scripts/.cache/`.
 
 ---
 
