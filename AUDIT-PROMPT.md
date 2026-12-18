@@ -8,8 +8,7 @@ separate agent to go through every checklist step and every tool of all 12 skill
 It is long on purpose: the full expected list is written out so nothing depends on the session's memory.
 Set `<project>` on the first line if the session does not already know it.
 
-This file is generated from the skills' own checklists. After editing any SKILL.md, regenerate it with
-`python _shared/build_audit_prompt.py .` from the package root.
+This file is generated from the skills' own checklists, so edit the `SKILL.md` files rather than this file by hand.
 
 ---
 
